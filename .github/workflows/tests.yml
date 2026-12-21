@@ -1,0 +1,102 @@
+# Runs on every pull request and on every push to main. The last job,
+# "All tests passed", is the check that main requires: it passes only when
+# every other job has passed.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  tests:
+    name: Python ${{ matrix.python-version }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install the package and pytest
+        run: python -m pip install ".[save]" pytest
+      - name: Run the tests
+        run: python -m pytest -q tests
+
+  oldest-sphinx:
+    name: Sphinx 6.2.1 on Python 3.9
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.9"
+      - name: Install the package with the oldest Sphinx it supports
+        run: python -m pip install ".[save]" "sphinx==6.2.1" pytest
+      - name: Run the tests
+        run: python -m pytest -q tests
+
+  browser:
+    name: Browser tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install the package, the themes and Playwright
+        run: >-
+          python -m pip install ".[save]" pytest playwright furo sphinx-rtd-theme
+          pydata-sphinx-theme sphinx-book-theme sphinx-design
+      - name: Install Chromium
+        run: python -m playwright install --with-deps chromium
+      - name: Run the browser tests
+        run: python -m pytest -q tests/browser
+
+  docs:
+    name: Docs and package
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install the package and the build tools
+        run: python -m pip install . build twine
+      - name: Build the docs, stopping on any warning
+        run: python -m sphinx -W --keep-going -b html docs docs/_build/html
+      - name: Build the wheel and the source archive
+        run: python -m build
+      - name: Check the package
+        run: python -m twine check --strict dist/*
+
+  all-passed:
+    name: All tests passed
+    if: always()
+    needs: [tests, oldest-sphinx, browser, docs]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Fail unless every other job passed
+        if: >-
+          contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+          || contains(needs.*.result, 'skipped')
+        run: exit 1

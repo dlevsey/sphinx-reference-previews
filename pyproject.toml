@@ -1,0 +1,46 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sphinx-reference-previews"
+dynamic = ["version"]
+description = "Hover previews for the links in a Sphinx site: the section, term or API entry a link points to, lines of source code, and saved copies of pages on other sites."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "THIRD-PARTY-NOTICES.md"]
+requires-python = ">=3.9"
+authors = [{ name = "Dylan Levsey" }]
+keywords = ["sphinx", "sphinx-extension", "documentation", "preview", "tooltip", "hover"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Framework :: Sphinx",
+    "Framework :: Sphinx :: Extension",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Topic :: Documentation",
+    "Topic :: Documentation :: Sphinx",
+]
+dependencies = ["sphinx>=6"]
+
+[project.optional-dependencies]
+save = ["beautifulsoup4>=4.9"]
+
+[project.scripts]
+sphinx-reference-previews = "sphinx_reference_previews.cli:main"
+
+[project.urls]
+Documentation = "https://sphinx-reference-previews.readthedocs.io/"
+Source = "https://github.com/dlevsey/sphinx-reference-previews"
+Issues = "https://github.com/dlevsey/sphinx-reference-previews/issues"
+Changelog = "https://github.com/dlevsey/sphinx-reference-previews/blob/main/CHANGELOG.md"
+
+[tool.hatch.version]
+path = "src/sphinx_reference_previews/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sphinx_reference_previews"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "docs", "README.md", "CHANGELOG.md", "LICENSE", "THIRD-PARTY-NOTICES.md"]
+exclude = ["docs/_build"]

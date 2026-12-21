@@ -1,0 +1,11 @@
+{
+ "url": "https://docs.example.test/guide.html",
+ "fetchedAt": "2026-12-20T12:00:00+00:00",
+ "html": "<article><section id=\"example-guide\"><h1>Example guide</h1><p>This is a saved copy of a page on another site, made up for this demonstration. The save command keeps the main text of a page, takes out its scripts, styles, forms and navigation, and makes its links absolute.</p><p>Saved copies are files in your project, so the build reads them from disk and downloads nothing.</p></section></article>",
+ "credit": {
+  "name": "Example Docs",
+  "holder": "Example Org",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+ }
+}

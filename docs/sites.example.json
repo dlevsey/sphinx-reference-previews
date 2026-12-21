@@ -1,0 +1,25 @@
+{
+  "docs.example.org": {
+    "content": "article[role=main]",
+    "drop": ".headerlink, .admonition.seealso",
+    "credit": {
+      "name": "Example Docs",
+      "holder": "Example Org",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  },
+  "wiki.example.org": {
+    "content": "#content .page-body",
+    "drop": ".edit-link",
+    "paths": ["/handbook/"],
+    "credits": {
+      "/handbook/": {
+        "name": "Example Handbook",
+        "holder": "The handbook's authors",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+      }
+    }
+  }
+}

@@ -1,0 +1,182 @@
+/*
+ * sphinx-reference-previews: the popups that reference-previews.js builds.
+ *
+ * Colours and font come from these variables, which a site can set (on :root, say):
+ *   --reference-preview-background, --reference-preview-text, --reference-preview-border,
+ *   --reference-preview-link, --reference-preview-accent, --reference-preview-muted,
+ *   --reference-preview-font.
+ * Unset, they follow the PyData theme's variables, then Furo's, then plain defaults.
+ */
+.tippy-box[data-theme~="reference-preview"] {
+    --rp-background: var(--reference-preview-background, var(--pst-color-background, var(--color-background-primary, #fff)));
+    --rp-text: var(--reference-preview-text, var(--pst-color-text-base, var(--color-foreground-primary, #222)));
+    --rp-border: var(--reference-preview-border, var(--pst-color-border, var(--color-background-border, #bbb)));
+    --rp-link: var(--reference-preview-link, var(--pst-color-link, var(--color-link, #0069a8)));
+    --rp-accent: var(--reference-preview-accent, var(--pst-color-primary, var(--color-brand-primary, #0069a8)));
+    --rp-muted: var(--reference-preview-muted, var(--pst-color-text-muted, var(--color-foreground-muted, #666)));
+    --rp-font: var(--reference-preview-font, var(--pst-font-family-base, var(--font-stack, sans-serif)));
+    background: var(--rp-background);
+    color: var(--rp-text);
+    border: 1px solid var(--rp-border);
+    border-radius: 0.5rem;
+    box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 24%);
+    max-width: calc(100vw - 2rem);   /* the upper limit in pixels comes from conf.py */
+    font-family: var(--rp-font);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.tippy-box[data-theme~="reference-preview"] > .tippy-content {
+    padding: 0;
+}
+
+.tippy-box[data-theme~="reference-preview"] > .tippy-arrow {
+    color: var(--rp-background);
+}
+
+.reference-preview {
+    display: flex;
+    flex-direction: column;
+    max-height: min(var(--reference-preview-height, 450px), calc(100dvh - 4rem));
+    max-width: calc(100vw - 2rem);
+    overflow: hidden;
+}
+
+.reference-preview-header,
+.reference-preview-footer {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 0.9rem;
+    flex-shrink: 0;
+}
+
+.reference-preview-header {
+    border-bottom: 1px solid var(--rp-border);
+    cursor: move;   /* the title bar moves the popup */
+}
+
+.reference-preview-portal.is-dragging {
+    user-select: none;
+}
+
+.reference-preview-title {
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+
+.reference-preview-close {
+    border: 0;
+    border-radius: 0.25rem;
+    background: transparent;
+    color: inherit;
+    font-size: 1.5rem;
+    line-height: 1;
+    padding: 0.25rem 0.4rem;
+    cursor: pointer;
+}
+
+.reference-preview-footer {
+    border-top: 1px solid var(--rp-border);
+    flex-wrap: wrap;
+}
+
+.reference-preview-source {
+    margin-inline-start: auto;
+    color: var(--rp-muted);
+    font-size: 0.75rem;
+}
+
+/* The source and license of a saved copy of another site's page, on a row of its own. */
+.reference-preview-credit {
+    flex-basis: 100%;
+    margin-top: -0.45rem;
+    color: var(--rp-muted);
+    font-size: 0.75rem;
+}
+
+.reference-preview-scroll {
+    min-height: 0;
+    /* Nothing it shows is drawn outside it, not even an element with position: fixed. */
+    contain: paint;
+    padding: 0.9rem;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    overflow-wrap: anywhere;
+}
+
+.reference-preview a {
+    color: var(--rp-link);
+    text-decoration: underline;
+}
+
+.reference-preview :focus-visible {
+    outline: 2px solid var(--rp-accent);
+    outline-offset: -2px;
+}
+
+.reference-preview-scroll img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Page grids use viewport breakpoints; the much narrower popup needs one column. */
+.reference-preview-scroll .sd-row > .sd-col {
+    flex: 0 0 100%;
+    width: 100%;
+}
+
+.reference-preview-scroll :is(h1, h2, h3, h4, h5, h6) {
+    font-size: 1.05rem;
+    margin: 0.8rem 0 0.5rem;
+}
+
+.reference-preview-scroll pre {
+    padding: 0.65rem;
+    max-height: none;
+    overflow: auto;
+    font-size: 0.8rem;
+    white-space: pre;
+    overflow-wrap: normal;
+}
+
+/* Sphinx otherwise keeps long inline source paths on one unbroken line. */
+.reference-preview-scroll code.literal .pre {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.reference-preview-scroll table {
+    font-size: 0.85rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reference-preview-portal,
+    .reference-preview-portal * {
+        transition-duration: 0s !important;
+        animation: none !important;
+    }
+}
+
+@media print {
+    .reference-preview-portal {
+        display: none !important;
+    }
+}
+
+/* The pin ring. It fills over --pin-ms while the popup is open; a full ring means pinned. */
+@property --pin-fill { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.reference-preview-pin {
+    width: 1.25rem; height: 1.25rem; flex-shrink: 0; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+    background: conic-gradient(var(--rp-accent) var(--pin-fill), var(--rp-border) 0);
+    -webkit-mask: radial-gradient(circle, transparent 42%, #000 46%); mask: radial-gradient(circle, transparent 42%, #000 46%);
+    animation: reference-preview-pin-fill var(--pin-ms, 1000ms) linear forwards;
+}
+@keyframes reference-preview-pin-fill { to { --pin-fill: 360deg; } }
+.reference-preview-portal.is-pinned .reference-preview-pin {
+    animation: none; background: var(--rp-accent); -webkit-mask: none; mask: none;
+}
+.reference-preview-portal.is-pinned > .tippy-box { border-color: var(--rp-accent); }
+/* Unpinned by a click on the ring: an empty ring that does not fill again. */
+.reference-preview-portal.pin-off .reference-preview-pin { animation: none; }

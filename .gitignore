@@ -1,0 +1,9 @@
+# Working notes stay on this computer.
+notes/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+build/
+dist/
+*.egg-info/
+docs/_build/
