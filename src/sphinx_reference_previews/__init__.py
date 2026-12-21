@@ -130,7 +130,9 @@ def configure_assets(app):
     }
     # Escaping "<" keeps a setting from ending the script element early.
     payload = json.dumps(config).replace("<", "\\u003c")
-    app.add_js_file(None, body=f"window.REFERENCE_PREVIEW_CONFIG = {payload};", priority=490)
+    # An inline script gets the name "", not None. Sphinx 7 and 8 add every script again
+    # before writing, with None changed to "", so a script named None would appear twice.
+    app.add_js_file("", body=f"window.REFERENCE_PREVIEW_CONFIG = {payload};", priority=490)
     for priority, library in enumerate(app.config.reference_preview_js, start=500):
         app.add_js_file(library, priority=priority, defer="defer")
     app.add_js_file("reference-previews/reference-previews.js", priority=510, defer="defer")
